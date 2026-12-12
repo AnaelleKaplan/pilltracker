@@ -1,0 +1,44 @@
+# PillTrack v1.0.0
+
+A tiny, mobile-first Progressive Web App for recording Acamol (paracetamol), Advil (ibuprofen) and Optalgin (metamizole/dipyrone). Vanilla HTML, CSS and JavaScript; no dependencies, backend, account, or analytics. English and Hebrew.
+
+## Deploy on GitHub Pages
+
+1. Create a repository named `pilltrack` (or any name) on GitHub. A public repository is suitable for free GitHub Pages hosting, because the source contains no personal records. **Never commit personal medication history or exported backups.**
+2. Upload the contents of this folder (not the enclosing folder) to the root of the `main` branch. Keep the `icons/` directory intact. `tests/` is optional and is for developers only. All root HTML/CSS/JS files and the manifest are needed.
+3. In the repository, open **Settings → Pages**. Under Build and deployment, choose **Deploy from a branch**, select `main` and `/ (root)`, and click **Save**.
+4. Open the published HTTPS address shown by GitHub Pages. Typically it looks like `https://YOUR-USERNAME.github.io/pilltrack/`.
+5. On the Android phone, open the page in Chrome. Use Chrome's menu → **Install app** or **Add to Home screen** (wording varies). Open once while online so the service worker can cache the assets.
+
+For a local preview, run `python3 -m http.server 8000` in this folder, then visit `http://localhost:8000/`. Opening index.html directly via file:// is not a supported installation or persistence test.
+
+## Before use
+
+This is a medication **recording tool**, not medical advice or a validated medical device. The tablet strengths listed are product choices; verify the exact packages. Acamol and Optalgin are initially set to the supplied 500 mg assumptions, while Advil is initially unknown (200 or 400 mg selectable at entry). The dosing plan is deliberately empty. Do not infer limits from the source code, product examples, or fictional automated-test values.
+
+Logging and elapsed-time tracking work without a dosing plan. Ask a pharmacist or the surgical team to confirm the actual postoperative plan, including the exact products, approved fixed single dose, minimum same-drug intervals, rolling 24-hour maximum in mg, all directional cross-medication spacing, other medicines, and patient-specific restrictions. Use Settings to enter those confirmed values, and confirm that every relevant dose is recorded. A zero cross-medication gap is allowed only if the clinician explicitly confirms it. The app cannot handle prohibited combinations, additional medicines containing the same ingredients, changing/variable doses, food or time-of-day restrictions, tapering, organ impairment, or other complex instructions. Do not enable its plan checks in those situations. The app checks the supplied fixed dose against the recorded rules, not whether medication is clinically appropriate.
+
+The tracker stores timestamp, tablet quantity and actual strength for each entry. At precisely 24 hours an entry leaves the rolling total, but remains in history. Unknown strengths prevent plan checks. An entry that conflicts with the configured plan can be recorded, but further checks are blocked while the exception is relevant. If a possible overdose occurs, contact urgent medical help or a poison centre immediately; do not wait for a timer. Edits/deletions/backdated entries prompt history reconfirmation. Changing an entered product strength from the confirmed plan disables checks until reconfirmed.
+
+## Privacy and reliability
+
+- Records remain in this browser's localStorage. No medication data is sent to GitHub or any server by this app. The public GitHub repository contains app code only.
+- Use one device, one browser profile, and preferably one app window. Local storage can be cleared/evicted; maintain a backup. The app cannot distinguish a freshly cleared storage from a new installation. The log does not sync between devices. Export/import backups via Settings; imported plans require renewed confirmation. Backups contain private medication history, so store them securely.
+- Browser reminders are optional and best-effort while the app is running. The app does not schedule dependable background alarms; Android/browser sleep can delay or suppress reminders. Verify the actual phone behavior before relying even on foreground reminders. A native Android wrapper (such as Capacitor) is the next step for scheduled device notifications.
+- Keep the phone's clock accurate. Device clock changes, missing doses, browser storage loss and outdated medication plans can produce inaccurate results. If uncertain, use the clinician's instructions rather than the app.
+- Service worker caches are scoped to this GitHub Pages project. When deploying new app versions, change the `CACHE` version in `service-worker.js`, close open app tabs/windows and reopen online to allow activation. Do not clear site data just to update the app, because this may erase the log.
+
+## Code
+
+- `index.html` — mobile interface and dialogs
+- `style.css` — responsive layout and RTL styling
+- `core.js` — pure medication log and configurable plan calculations
+- `app.js` — UI, local storage, editing, notifications and backups
+- `manifest.json`, `service-worker.js`, `icons/` — install and offline support
+- `tests/core.test.cjs` — deterministic unit tests using fictional values, **not dosing instructions**
+
+Run the calculation tests: `node tests/core.test.cjs`.
+
+## Verification of this delivery
+
+17 core tests passed, including rolling expiration, directional cross-drug gaps, unknown strengths, mixed Advil strengths, actual rule violations, and fail-closed configuration. The mobile interface was tested using Chromium with an in-memory storage shim (logging, editing, deletion and undo, Hebrew, plan gating and timer states). Direct navigation to a local HTTP/file origin was blocked in the authoring environment. Real localStorage persistence, service-worker installation/offline reload, and actual Android notifications still need verification on the deployed page/phone. This app has not undergone clinical validation.

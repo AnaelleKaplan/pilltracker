@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f6">
+<meta name="description" content="A private, offline medication history and clinician-confirmed plan tracker.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<title>PillTrack</title>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="9" y="3.5" width="14" height="25" rx="7" transform="rotate(43 16 16)" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M11.5 11.1 20.5 20.9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><h1>PillTrack</h1><p data-i18n="subtitle">Your medication log</p></div></div>
+    <div class="top-actions"><button class="language" id="language" aria-label="Switch language">עברית</button><button class="icon-button" id="settingsButton" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.7 2.5-.7 2.7-1.5.8-2.7-.8-2.3 4 2 1.9v1.8l-2 1.9 2.3 4 2.7-.8 1.5.8.7 2.7h4.6l.7-2.7 1.5-.8 2.7.8 2.3-4-2-1.9v-1.8l2-1.9-2.3-4-2.7.8-1.5-.8-.7-2.7Z"/></svg></button></div>
+  </header>
+  <section id="problem" class="alert danger" hidden role="alert"></section>
+  <section class="intro">
+    <div class="eyebrow"><span class="live-dot"></span><span data-i18n="rolling">ROLLING 24 HOURS</span></div>
+    <h2 data-i18n="title">What have you taken?</h2>
+    <p data-i18n="lead">Tap a medication to record a dose.</p>
+  </section>
+  <div id="planBanner" class="plan-banner" role="status"></div>
+  <section id="cards" class="med-cards" aria-label="Medication tracking"></section>
+  <button class="primary check-button" id="checkButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M9 9a3 3 0 1 1 5.4 1.8c-1 .8-2.4 1.1-2.4 3.2M12 17h.01"/></svg><span data-i18n="check">I want to take a pill</span><span aria-hidden="true" class="chevron">›</span></button>
+  <button class="secondary history-button" id="historyButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 6M3 5v6h6M12 7v5l3 2"/></svg><span data-i18n="history">View / edit history</span><span id="historyCount" class="history-count">0</span></button>
+  <footer><p><span aria-hidden="true">◈</span> <span data-i18n="privacy">Private to this browser · works offline after installation</span></p><p data-i18n="disclaimer">A tracking tool, not medical advice. Follow your surgical team's instructions.</p></footer>
+</main>
+<dialog id="doseDialog" aria-labelledby="doseTitle">
+<form id="doseForm" class="dialog-body" novalidate>
+  <header class="dialog-header"><h2 id="doseTitle"></h2><button type="button" class="close" data-close="doseDialog" aria-label="Close">×</button></header>
+  <p class="muted" data-i18n="recordActual">Record what was actually taken, even if it was outside the plan.</p>
+  <div id="doseWarning" class="alert caution" hidden></div>
+  <label for="doseMed" data-i18n="medication">Medication</label><select id="doseMed"></select>
+  <label for="doseStrength" data-i18n="strength">Strength per tablet</label><select id="doseStrength"></select>
+  <label for="doseCount" data-i18n="quantity">Number of tablets</label>
+  <div class="stepper"><button type="button" id="minus" aria-label="Decrease">−</button><input id="doseCount" type="number" inputmode="numeric" min="1" max="1000" step="1" value="1"><button type="button" id="plus" aria-label="Increase">+</button></div>
+  <label for="doseTime" data-i18n="timeTaken">Time taken</label><input id="doseTime" type="datetime-local" step="1" required>
+  <button type="button" class="text-button" id="nowButton" data-i18n="useNow">Use current time</button>
+  <p id="doseError" class="error" role="alert" hidden></p>
+  <button type="submit" class="primary" data-i18n="saveDose">Save dose</button>
+</form></dialog>
+<dialog id="historyDialog" aria-labelledby="historyTitle"><div class="dialog-body">
+  <header class="dialog-header"><h2 id="historyTitle" data-i18n="historyTitle">Medication history</h2><button type="button" class="close" data-close="historyDialog" aria-label="Close">×</button></header>
+  <p class="muted" data-i18n="historyHelp">Edit or delete an incorrect entry, or add a forgotten dose at its actual time.</p>
+  <button class="primary" id="addPast" data-i18n="addPast">+ Add a previous dose</button>
+  <div id="historyList" class="history-list"></div>
+</div></dialog>
+<dialog id="checkDialog" aria-labelledby="checkTitle"><div class="dialog-body">
+  <header class="dialog-header"><h2 id="checkTitle" data-i18n="check">I want to take a pill</h2><button type="button" class="close" data-close="checkDialog" aria-label="Close">×</button></header>
+  <div id="checkResults"></div>
+  <p class="muted small" data-i18n="checkFoot">Only check against a complete, current, clinician-confirmed plan. Availability is not an instruction to take medication.</p>
+  <button class="secondary" data-close="checkDialog" data-i18n="done">Done</button>
+</div></dialog>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle"><form class="dialog-body" id="settingsForm" novalidate>
+  <header class="dialog-header"><h2 id="settingsTitle" data-i18n="settings">Settings</h2><button type="button" class="close" data-close="settingsDialog" aria-label="Close">×</button></header>
+  <section class="settings-section"><h3 data-i18n="medPlan">Medication plan</h3><p class="alert caution" data-i18n="planWarning">Logging works now. Enter dosing limits only after a pharmacist or surgical clinician confirms the exact products, doses, intervals, daily maximums and combinations for this recovery. No medical limits are prefilled.</p>
+  <p class="muted small" data-i18n="planLimit">This version checks a fixed dose, a rolling 24-hour limit and minimum gaps. If medicines cannot be combined at all, other medicines contain these ingredients, or instructions are more complex, do not enable the checks.</p>
+  <div id="medSettings"></div>
+  <h3 data-i18n="gapsTitle">Spacing between different medications</h3><p class="muted small" data-i18n="gapsHelp">Enter the confirmed minimum hours in each direction. Enter 0 only if the clinician specifically confirms no spacing is needed. Leave unknown values blank.</p><div id="gapSettings" class="gap-settings"></div>
+  <label class="check-label"><input type="checkbox" id="planConfirmed"><span data-i18n="confirmPlan">A pharmacist or surgical clinician confirmed all these rules for this patient, including other medicines and restrictions.</span></label>
+  <label class="check-label"><input type="checkbox" id="historyConfirmed"><span data-i18n="confirmHistory">All relevant doses are recorded, including the last 24 hours and any longer spacing interval. No other doses or unknown-strength entries are missing.</span></label>
+  </section>
+  <section class="settings-section"><h3 data-i18n="notifications">Notifications</h3><p class="muted small" data-i18n="notificationLimit">Web reminders are best-effort while the app is running; they may not arrive while the phone is locked or the app is closed. Never rely on them to time a dose.</p><label class="check-label"><input type="checkbox" id="notifyEnabled"><span data-i18n="notifyEnable">Show reminders when a confirmed-plan window opens</span></label><button type="button" class="secondary" id="notifyPermission" data-i18n="allowNotifications">Allow / test device notifications</button><p id="notifyStatus" class="muted small" role="status"></p></section>
+  <section class="settings-section"><h3 data-i18n="backup">Backup & storage</h3><p class="muted small" data-i18n="backupHelp">The log stays on this device and browser. Clearing browser data, changing devices or switching browsing profiles can erase or separate the history. Back it up regularly.</p><div class="backup-buttons"><button type="button" id="exportButton" class="secondary" data-i18n="export">Export backup</button><button type="button" id="importButton" class="secondary" data-i18n="import">Import backup</button><input type="file" id="importFile" accept="application/json,.json" hidden></div></section>
+  <p id="settingsError" class="error" role="alert" hidden></p><button type="submit" class="primary" data-i18n="saveSettings">Save settings</button>
+</form></dialog>
+<dialog id="deleteDialog" aria-labelledby="deleteTitle"><div class="dialog-body"><header class="dialog-header"><h2 id="deleteTitle" data-i18n="deleteTitle">Delete this dose?</h2><button class="close" type="button" data-close="deleteDialog" aria-label="Close">×</button></header><p id="deleteText" class="muted"></p><p data-i18n="deleteHelp">Only delete a dose if it was recorded incorrectly.</p><button class="danger-button" id="confirmDelete" data-i18n="delete">Delete</button><button class="secondary" data-close="deleteDialog" data-i18n="cancel">Cancel</button></div></dialog>
+<div id="toast" class="toast" hidden role="status"><span id="toastText"></span><button id="undoButton" hidden data-i18n="undo">Undo</button><button id="dismissToast" class="toast-close" aria-label="Dismiss">×</button></div>
+<script src="./core.js" defer></script><script src="./app.js" defer></script>
+</body></html>
