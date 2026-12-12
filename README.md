@@ -61,3 +61,7 @@ One entry represents one dosing occasion. The label allows 1–2 tablets of Acam
 ## Verification
 
 Run `node tests/core.test.cjs`. These are arithmetic tests, not clinical validation. Actual Android installation, storage, offline behavior and notification delivery still require device testing.
+
+### V1.7 logging fix
+
+The new Edit last dose control introduced in V1.6 was accidentally selected as the first button in each medication card. V1.7 explicitly binds the `.log-button` for new doses and keeps the edit control separate. The storage key and medication calculation engine are unchanged. The cache version is bumped to V1.7.0. All 58 arithmetic tests pass. Mobile-sized Chromium interaction tests with isolated simulated storage passed logging Acamol, Optalgin and Advil, correcting the last entry, restoring the saved history in a fresh page and opening the log dialog in Hebrew. Real Android and service-worker update behavior were not tested. After deploying, close all instances of the old app and reopen online. Do not clear site data to update, as this can erase history.
