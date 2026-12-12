@@ -2,7 +2,7 @@
   "id": "./",
   "name": "PillTrack — Medication Log",
   "short_name": "PillTrack",
-  "description": "Private, offline medication history and clinician-confirmed plan tracker.",
+  "description": "Private, offline medication log with automatic product-label timers.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f8f6">
-<meta name="description" content="A private, offline medication history and clinician-confirmed plan tracker.">
+<meta name="description" content="A private, offline medication log with automatic product-label timers.">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -59,8 +59,7 @@
 </div></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle"><form class="dialog-body" id="settingsForm" novalidate>
   <header class="dialog-header"><h2 id="settingsTitle" data-i18n="settings">Settings</h2><button type="button" class="close" data-close="settingsDialog" aria-label="Close">×</button></header>
-  <section class="settings-section"><h3 data-i18n="medPlan">Medication plan</h3><p class="alert caution" data-i18n="planWarning">Official adult label ceilings are prefilled. These are not a personal dosing schedule. A pharmacist or surgical clinician must confirm the exact products, doses, intervals, limits and combinations before dose checks are enabled.</p>
-  <p class="muted small" data-i18n="planLimit">This version checks a fixed dose, rolling 24-hour limits (mg and dosing occasions), and minimum gaps. If medicines cannot be combined at all, other medicines contain these ingredients, or instructions are more complex, do not enable the checks.</p>
+  <section class="settings-section"><h3 data-i18n="medPlan">Medication timing</h3><p class="alert caution" data-i18n="planWarning">Official adult label ceilings are prefilled. These are not a personal dosing schedule. A pharmacist or surgical clinician must confirm the exact products, doses, intervals, limits and combinations before dose checks are enabled.</p>
   <details class="label-reference"><summary data-i18n="labelTitle">Official adult product-label limits</summary>
   <p class="muted small" data-i18n="labelIntro">Reference ceilings only, not instructions for this patient. Advil 200 and 400 share one ibuprofen limit. Optalgin limits apply to people over 53 kg; lower limits may be needed. No universal cross-drug interval was established.</p>
   <div id="labelRows"></div>
@@ -68,11 +67,14 @@
   <a href="https://he.hadassah.org.il/patient-information/instructions-for-continuing-treatment-after-surgery-in-a-day-hospital/" target="_blank" rel="noopener noreferrer" data-i18n="hadassahLink">Hadassah postoperative guidance</a>
   <p class="muted small" data-i18n="labelSymptoms">Stop Optalgin and seek urgent medical attention for fever, chills, sore throat or painful mouth sores. Severe or worsening postoperative pain, bleeding or fever needs medical review.</p>
   </details>
+  <details class="label-reference" id="advancedPlan"><summary data-i18n="advancedPlan">Advanced: clinician-specific plan (optional)</summary>
+  <p class="muted small" data-i18n="planLimit">Optional clinician-specific limits.</p>
   <button type="button" class="secondary" id="presetButton" data-i18n="presetLimits">Load adult label limits</button><p class="muted small" data-i18n="presetNotice">Restores package-label limits and clears fixed doses and combination permissions. Review before saving.</p>
   <div id="medSettings"></div>
   <h3 data-i18n="gapsTitle">Spacing between different medications</h3><p class="muted small" data-i18n="gapsHelp">Enter the confirmed minimum hours in each direction. Enter 0 only if the clinician specifically confirms no spacing is needed. Leave unknown values blank.</p><div id="gapSettings" class="gap-settings"></div>
   <label class="check-label"><input type="checkbox" id="planConfirmed"><span data-i18n="confirmPlan">A pharmacist or surgical clinician confirmed all these rules for this patient, including other medicines and restrictions.</span></label>
   <label class="check-label"><input type="checkbox" id="historyConfirmed"><span data-i18n="confirmHistory">All relevant doses are recorded, including the last 24 hours and any longer spacing interval. No other doses or unknown-strength entries are missing.</span></label>
+  </details>
   </section>
   <section class="settings-section"><h3 data-i18n="notifications">Notifications</h3><p class="muted small" data-i18n="notificationLimit">Web reminders are best-effort while the app is running; they may not arrive while the phone is locked or the app is closed. Never rely on them to time a dose.</p><label class="check-label"><input type="checkbox" id="notifyEnabled"><span data-i18n="notifyEnable">Show reminders when a confirmed-plan window opens</span></label><button type="button" class="secondary" id="notifyPermission" data-i18n="allowNotifications">Allow / test device notifications</button><p id="notifyStatus" class="muted small" role="status"></p></section>
   <section class="settings-section"><h3 data-i18n="backup">Backup & storage</h3><p class="muted small" data-i18n="backupHelp">The log stays on this device and browser. Clearing browser data, changing devices or switching browsing profiles can erase or separate the history. Back it up regularly.</p><div class="backup-buttons"><button type="button" id="exportButton" class="secondary" data-i18n="export">Export backup</button><button type="button" id="importButton" class="secondary" data-i18n="import">Import backup</button><input type="file" id="importFile" accept="application/json,.json" hidden></div></section>

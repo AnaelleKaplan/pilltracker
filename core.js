@@ -14,7 +14,7 @@
   // Adult product-label reference only, not a patient-specific plan.
   const LABELS = Object.freeze({
     acamol: Object.freeze({minHours:4, usual:'4–6', maxMg:4000, maxSingleMg:1000, maxDoses:null, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_14_100532724.pdf'}),
-    advil: Object.freeze({minHours:4, usual:'6–8', maxMg:1200, maxSingleMg:400, maxDoses:3, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_16_192313824.pdf'}),
+    advil: Object.freeze({minHours:4, usual:'6–8', maxMg:1200, maxSingleMg:400, maxDoses:3, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_2_281740922.pdf', forteSource:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum_20_510583121.pdf'}),
     optalgin: Object.freeze({minHours:6, usual:'6–8', maxMg:4000, maxSingleMg:1000, maxDoses:4, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_26_398087125.pdf'})
   });
   const IDS = MEDS.map(m => m.id);
@@ -45,7 +45,7 @@
     if(!p.confirmed && IDS.every(id=>{const r=p.meds[id];return r.dose==null&&r.interval==null&&r.max24==null&&r.maxDoses==null;}) && PAIRS.every(([a,b])=>p.gaps[pairKey(a,b)]===null)) s.plan=labelPreset(p);
     return s;
   }
-  function fresh() { return {version:1, lang:'en', entries:[], plan:labelPreset(), notify:false}; }
+  function fresh() { return {version:1, lang:'en', entries:[], plan:labelPreset(), notify:true}; }
   const isNumber = n=>typeof n==='number' && Number.isFinite(n);
   const isInteger = n=>Number.isSafeInteger(n);
   function validEntry(e) {
@@ -178,9 +178,9 @@
     for(const m of MEDS) {
       const r=LABELS[m.id], total=totals(state.entries,m.id,now);
       const relevant=windowEntries(state.entries,now).filter(e=>e.med===m.id);
-      // Show both strengths separately if the actual product is not selected.
-      const strength=state.plan.meds[m.id].strength;
-      for(const s of strength===null?m.strengths:[strength]) {
+      // In automatic mode show each formulation; no selected strength is needed.
+      // This does not authorize mixing strengths in one dose.
+      for(const s of m.strengths) {
         for(let count=1;count<=Math.floor(r.maxSingleMg/s);count++) {
           const dose=s*count;
           let at=total.last?Math.max(now,total.last.at+r.minHours*HOUR):now;
