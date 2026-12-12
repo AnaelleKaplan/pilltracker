@@ -166,5 +166,35 @@
     }
     return issues;
   }
-  return {HOUR,DAY,MEDS,LABELS,labelIssues,IDS,PAIRS,pairKey,blankPlan,labelPreset,migratePreset,fresh,validEntry,validPlan,validState,completePlan,totals,evaluate,windowEntries,amount};
+  // Independent arithmetic against public label ceilings, NOT a clinical plan.
+  // No assumptions about combinations, suitability or missing medication history.
+  function labelTiming(state, now=Date.now()) {
+    if(!validState(state)||!isNumber(now)) return {status:'invalid',items:[]};
+    if(state.entries.some(e=>e.at>now)) return {status:'future',items:[]};
+    const issues=labelIssues(state.entries,now);
+    if(issues.some(i=>i.code!=='unknown')) return {status:'labelException',issues,items:[]};
+    if(issues.length) return {status:'unknown',issues,items:[]};
+    const items=[];
+    for(const m of MEDS) {
+      const r=LABELS[m.id], total=totals(state.entries,m.id,now);
+      const relevant=windowEntries(state.entries,now).filter(e=>e.med===m.id);
+      // Show both strengths separately if the actual product is not selected.
+      const strength=state.plan.meds[m.id].strength;
+      for(const s of strength===null?m.strengths:[strength]) {
+        for(let count=1;count<=Math.floor(r.maxSingleMg/s);count++) {
+          const dose=s*count;
+          let at=total.last?Math.max(now,total.last.at+r.minHours*HOUR):now;
+          const expiries=relevant.filter(e=>e.at>at-DAY).sort((a,b)=>a.at-b.at);
+          let used=expiries.reduce((sum,e)=>sum+amount(e),0), occasions=expiries.length;
+          for(const e of expiries) {
+            if(used+dose<=r.maxMg&&(r.maxDoses===null||occasions+1<=r.maxDoses)) break;
+            at=Math.max(at,e.at+DAY); used-=amount(e); occasions--;
+          }
+          items.push({id:m.id,strength:s,dose:count,mg:dose,at,ready:at<=now,max24:r.maxMg});
+        }
+      }
+    }
+    return {status:'label',items};
+  }
+  return {HOUR,DAY,MEDS,LABELS,labelIssues,labelTiming,IDS,PAIRS,pairKey,blankPlan,labelPreset,migratePreset,fresh,validEntry,validPlan,validState,completePlan,totals,evaluate,windowEntries,amount};
 });

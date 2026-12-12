@@ -24,11 +24,12 @@
     <p data-i18n="lead">Tap a medication to record a dose.</p>
   </section>
   <div id="planBanner" class="plan-banner" role="status"></div>
+  <p class="muted small safety-note" data-i18n="labelHistory">Record all relevant doses, including any given at the hospital.</p>
   <div id="labelAlert" class="alert danger" hidden role="alert"></div>
   <section id="cards" class="med-cards" aria-label="Medication tracking"></section>
   <button class="primary check-button" id="checkButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M9 9a3 3 0 1 1 5.4 1.8c-1 .8-2.4 1.1-2.4 3.2M12 17h.01"/></svg><span data-i18n="check">I want to take a pill</span><span aria-hidden="true" class="chevron">›</span></button>
   <button class="secondary history-button" id="historyButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 6M3 5v6h6M12 7v5l3 2"/></svg><span data-i18n="history">View / edit history</span><span id="historyCount" class="history-count">0</span></button>
-  <footer><p><span aria-hidden="true">◈</span> <span data-i18n="privacy">Private to this browser · works offline after installation</span></p><p data-i18n="disclaimer">A tracking tool, not medical advice. Follow your surgical team's instructions.</p></footer>
+  <footer><p data-i18n="labelPoison">Possible overdose? Call Israel Poison Information Center: 04-7771900 (24/7). Severe symptoms: 101.</p><p><span aria-hidden="true">◈</span> <span data-i18n="privacy">Private to this browser · works offline after installation</span></p><p data-i18n="disclaimer">A tracking tool, not medical advice. Follow your surgical team's instructions.</p></footer>
 </main>
 <dialog id="doseDialog" aria-labelledby="doseTitle">
 <form id="doseForm" class="dialog-body" novalidate>
@@ -53,7 +54,7 @@
 <dialog id="checkDialog" aria-labelledby="checkTitle"><div class="dialog-body">
   <header class="dialog-header"><h2 id="checkTitle" data-i18n="check">I want to take a pill</h2><button type="button" class="close" data-close="checkDialog" aria-label="Close">×</button></header>
   <div id="checkResults"></div>
-  <p class="muted small" data-i18n="checkFoot">Only check against a complete, current, clinician-confirmed plan. Availability is not an instruction to take medication.</p>
+  <p class="muted small" data-i18n="checkFoot">Calculations use recorded history only. Meeting a label limit does not mean a medicine or combination is safe after surgery.</p>
   <button class="secondary" data-close="checkDialog" data-i18n="done">Done</button>
 </div></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle"><form class="dialog-body" id="settingsForm" novalidate>

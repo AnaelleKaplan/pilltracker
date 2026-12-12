@@ -9,3 +9,4 @@
 .label-reference .settings-med p { margin:4px 0; }
 
 .label-ceiling{font-size:12px;color:var(--muted);line-height:1.35;margin:9px 0 0;padding-inline-start:1px}.med-card.acamol .med-icon{background:#ffe998}.med-card.acamol .log-button{background:#ffdf69}.med-card.advil .log-button{background:#dceaff}
+.safety-note{margin:0 0 11px;font-size:12px;line-height:1.4}.status.label-met strong,.result-time.label-met{color:var(--muted);font-size:14px}.alert.neutral{background:#f6f7f5;color:var(--ink);border-color:var(--border)}.label-group{border:1px solid var(--border);border-radius:13px;padding:11px}.label-group h4{margin:0 0 3px;font-size:16px}.label-group.acamol h4{color:#765200}.label-group.advil h4{color:#285caa}.label-group.optalgin h4{color:#6b48a0}
