@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="pilltrack-version" content="1.8.0">
 <meta name="theme-color" content="#f6f8f6">
 <meta name="description" content="A private, offline medication log with automatic product-label timers.">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=1.8.0">
 <title>PillTrack</title>
 </head>
 <body>
@@ -74,9 +75,10 @@
   </section>
   <section class="settings-section"><h3 data-i18n="notifications">Notifications</h3><p class="muted small" data-i18n="notificationLimit">Web reminders are best-effort while the app is running; they may not arrive while the phone is locked or the app is closed. Never rely on them to time a dose.</p><label class="check-label"><input type="checkbox" id="notifyEnabled"><span data-i18n="notifyEnable">Show reminders when a confirmed-plan window opens</span></label><button type="button" class="secondary" id="notifyPermission" data-i18n="allowNotifications">Allow / test device notifications</button><p id="notifyStatus" class="muted small" role="status"></p></section>
   <section class="settings-section"><h3 data-i18n="backup">Backup & storage</h3><p class="muted small" data-i18n="backupHelp">The log stays on this device and browser. Clearing browser data, changing devices or switching browsing profiles can erase or separate the history. Back it up regularly.</p><div class="backup-buttons"><button type="button" id="exportButton" class="secondary" data-i18n="export">Export backup</button><button type="button" id="importButton" class="secondary" data-i18n="import">Import backup</button><input type="file" id="importFile" accept="application/json,.json" hidden></div></section>
+  <section class="settings-section"><h3>PillTrack · v1.8.0</h3><button type="button" class="secondary" id="updateButton" data-i18n="updateButton">Check for updates</button><p id="updateStatus" class="muted small" role="status"></p></section>
   <p id="settingsError" class="error" role="alert" hidden></p><button type="submit" class="primary" data-i18n="saveSettings">Save settings</button>
 </form></dialog>
 <dialog id="deleteDialog" aria-labelledby="deleteTitle"><div class="dialog-body"><header class="dialog-header"><h2 id="deleteTitle" data-i18n="deleteTitle">Delete this dose?</h2><button class="close" type="button" data-close="deleteDialog" aria-label="Close">×</button></header><p id="deleteText" class="muted"></p><p data-i18n="deleteHelp">Only delete a dose if it was recorded incorrectly.</p><button class="danger-button" id="confirmDelete" data-i18n="delete">Delete</button><button class="secondary" data-close="deleteDialog" data-i18n="cancel">Cancel</button></div></dialog>
 <div id="toast" class="toast" hidden role="status"><span id="toastText"></span><button id="undoButton" hidden data-i18n="undo">Undo</button><button id="dismissToast" class="toast-close" aria-label="Dismiss">×</button></div>
-<script src="./core.js" defer></script><script src="./app.js" defer></script>
+<script src="./core.js?v=1.8.0" defer></script><script src="./app.js?v=1.8.0" defer></script>
 </body></html>
