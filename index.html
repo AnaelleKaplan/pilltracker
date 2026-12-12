@@ -18,13 +18,7 @@
     <div class="top-actions"><button class="language" id="language" aria-label="Switch language">עברית</button><button class="icon-button" id="settingsButton" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.7 2.5-.7 2.7-1.5.8-2.7-.8-2.3 4 2 1.9v1.8l-2 1.9 2.3 4 2.7-.8 1.5.8.7 2.7h4.6l.7-2.7 1.5-.8 2.7.8 2.3-4-2-1.9v-1.8l2-1.9-2.3-4-2.7.8-1.5-.8-.7-2.7Z"/></svg></button></div>
   </header>
   <section id="problem" class="alert danger" hidden role="alert"></section>
-  <section class="intro">
-    
-    
-    
-  </section>
   <div id="planBanner" class="plan-banner" role="status"></div>
-  <p class="muted small safety-note" data-i18n="labelHistory">Log all doses from the last 24 hours.</p>
   <div id="labelAlert" class="alert danger" hidden role="alert"></div>
   <p id="emptyMeds" class="empty" hidden data-i18n="emptyMeds">No medications selected. Enable them in Settings.</p>
   <section id="cards" class="med-cards" aria-label="Medication tracking"></section>
@@ -36,6 +30,7 @@
 <form id="doseForm" class="dialog-body" novalidate>
   <header class="dialog-header"><h2 id="doseTitle"></h2><button type="button" class="close" data-close="doseDialog" aria-label="Close">×</button></header>
   
+  <p id="doseHelp" class="muted small" data-i18n="doseEntryHelp">Record tablets taken together as one dose.</p>
   <div id="doseWarning" class="alert caution" hidden></div>
   <label for="doseMed" data-i18n="medication">Medication</label><select id="doseMed"></select>
   <label for="doseStrength" data-i18n="strength">Strength per tablet</label><select id="doseStrength"></select>
@@ -55,7 +50,7 @@
 <dialog id="checkDialog" aria-labelledby="checkTitle"><div class="dialog-body">
   <header class="dialog-header"><h2 id="checkTitle" data-i18n="check">I want to take a pill</h2><button type="button" class="close" data-close="checkDialog" aria-label="Close">×</button></header>
   <div id="checkResults"></div>
-  <p class="muted small" data-i18n="checkFoot">Calculations use recorded history only. Meeting a label limit does not mean a medicine or combination is safe after surgery.</p>
+  <p class="muted small" data-i18n="checkFoot">Based on recorded doses only. Follow the label and your medical instructions.</p>
   <button class="secondary" data-close="checkDialog" data-i18n="done">Done</button>
 </div></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle"><form class="dialog-body" id="settingsForm" novalidate>
@@ -66,14 +61,14 @@
   <div id="labelRows"></div>
   <p class="muted small" data-i18n="comboReference">Advil with Acamol or Optalgin can be used in some postoperative plans, but combinations need patient-specific review. Do not assume a delay removes interaction risks.</p>
   <a href="https://he.hadassah.org.il/patient-information/instructions-for-continuing-treatment-after-surgery-in-a-day-hospital/" target="_blank" rel="noopener noreferrer" data-i18n="hadassahLink">Hadassah postoperative guidance</a>
-  <p class="muted small" data-i18n="labelSymptoms">Stop Optalgin and seek urgent medical attention for fever, chills, sore throat or painful mouth sores. Severe or worsening postoperative pain, bleeding or fever needs medical review.</p>
+  <p class="muted small" data-i18n="labelSymptoms">Stop Optalgin and seek urgent medical attention for fever, chills, sore throat or painful mouth sores. Seek medical advice for severe or worsening symptoms.</p>
   </details>
   <details class="label-reference" id="advancedPlan"><summary data-i18n="advancedPlan">Advanced: clinician-specific plan (optional)</summary>
   <p class="muted small" data-i18n="planLimit">Optional clinician-specific limits.</p>
   <button type="button" class="secondary" id="presetButton" data-i18n="presetLimits">Load adult label limits</button><p class="muted small" data-i18n="presetNotice">Restores package-label limits and clears fixed doses and combination permissions. Review before saving.</p>
   <div id="medSettings"></div>
   <h3 data-i18n="gapsTitle">Spacing between different medications</h3><p class="muted small" data-i18n="gapsHelp">Enter the confirmed minimum hours in each direction. Enter 0 only if the clinician specifically confirms no spacing is needed. Leave unknown values blank.</p><div id="gapSettings" class="gap-settings"></div>
-  <label class="check-label"><input type="checkbox" id="planConfirmed"><span data-i18n="confirmPlan">A pharmacist or surgical clinician confirmed all these rules for this patient, including other medicines and restrictions.</span></label>
+  <label class="check-label"><input type="checkbox" id="planConfirmed"><span data-i18n="confirmPlan">A pharmacist or clinician confirmed all these rules for this patient, including other medicines and restrictions.</span></label>
   <label class="check-label"><input type="checkbox" id="historyConfirmed"><span data-i18n="confirmHistory">All relevant doses are recorded, including the last 24 hours and any longer spacing interval. No other doses or unknown-strength entries are missing.</span></label>
   </details>
   </section>
