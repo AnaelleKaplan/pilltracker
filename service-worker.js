@@ -1,6 +1,6 @@
 'use strict';
 const PREFIX='pilltrack:'+new URL(self.registration.scope).pathname+':';
-const CACHE=PREFIX+'v1.0.0';
+const CACHE=PREFIX+'v1.1.0';
 const ASSETS=['./','./index.html','./style.css','./core.js','./app.js','./manifest.json','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));

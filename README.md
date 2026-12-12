@@ -1,4 +1,4 @@
-# PillTrack v1.0.0
+# PillTrack v1.1.0
 
 A tiny, mobile-first Progressive Web App for recording Acamol (paracetamol), Advil (ibuprofen) and Optalgin (metamizole/dipyrone). Vanilla HTML, CSS and JavaScript; no dependencies, backend, account, or analytics. English and Hebrew.
 
@@ -14,9 +14,9 @@ For a local preview, run `python3 -m http.server 8000` in this folder, then visi
 
 ## Before use
 
-This is a medication **recording tool**, not medical advice or a validated medical device. The tablet strengths listed are product choices; verify the exact packages. Acamol and Optalgin are initially set to the supplied 500 mg assumptions, while Advil is initially unknown (200 or 400 mg selectable at entry). The dosing plan is deliberately empty. Do not infer limits from the source code, product examples, or fictional automated-test values.
+This is a medication **recording tool**, not medical advice or a validated medical device. The tablet strengths listed are product choices; verify the exact packages. Acamol and Optalgin are initially set to the supplied 500 mg assumptions, while Advil is initially unknown (200 or 400 mg selectable at entry). The dosing plan remains deliberately empty. Settings includes a separate official adult product-label reference with Ministry of Health links. The app flags recorded violations of general label ceilings, but absence of a warning does not establish safety. Do not infer an approved personal plan from the product labels or tests.
 
-Logging and elapsed-time tracking work without a dosing plan. Ask a pharmacist or the surgical team to confirm the actual postoperative plan, including the exact products, approved fixed single dose, minimum same-drug intervals, rolling 24-hour maximum in mg, all directional cross-medication spacing, other medicines, and patient-specific restrictions. Use Settings to enter those confirmed values, and confirm that every relevant dose is recorded. A zero cross-medication gap is allowed only if the clinician explicitly confirms it. The app cannot handle prohibited combinations, additional medicines containing the same ingredients, changing/variable doses, food or time-of-day restrictions, tapering, organ impairment, or other complex instructions. Do not enable its plan checks in those situations. The app checks the supplied fixed dose against the recorded rules, not whether medication is clinically appropriate.
+Logging and elapsed-time tracking work without a dosing plan. Ask a pharmacist or the surgical team to confirm the actual postoperative plan, including the exact products, approved fixed single dose, minimum same-drug intervals, rolling 24-hour maximum in mg and dosing occasions (required for Advil and Optalgin), all directional cross-medication spacing, other medicines, and patient-specific restrictions. Use Settings to enter those confirmed values, and confirm that every relevant dose is recorded. A zero cross-medication gap is allowed only if the clinician explicitly confirms it. The app cannot handle prohibited combinations, additional medicines containing the same ingredients, changing/variable doses, food or time-of-day restrictions, tapering, organ impairment, or other complex instructions. Do not enable its plan checks in those situations. The app checks the supplied fixed dose against the recorded rules, not whether medication is clinically appropriate.
 
 The tracker stores timestamp, tablet quantity and actual strength for each entry. At precisely 24 hours an entry leaves the rolling total, but remains in history. Unknown strengths prevent plan checks. An entry that conflicts with the configured plan can be recorded, but further checks are blocked while the exception is relevant. If a possible overdose occurs, contact urgent medical help or a poison centre immediately; do not wait for a timer. Edits/deletions/backdated entries prompt history reconfirmation. Changing an entered product strength from the confirmed plan disables checks until reconfirmed.
 
@@ -35,10 +35,10 @@ The tracker stores timestamp, tablet quantity and actual strength for each entry
 - `core.js` — pure medication log and configurable plan calculations
 - `app.js` — UI, local storage, editing, notifications and backups
 - `manifest.json`, `service-worker.js`, `icons/` — install and offline support
-- `tests/core.test.cjs` — deterministic unit tests using fictional values, **not dosing instructions**
+- `tests/core.test.cjs` — deterministic tests of the product-label references and synthetic confirmed plans, **not dosing instructions**
 
 Run the calculation tests: `node tests/core.test.cjs`.
 
 ## Verification of this delivery
 
-17 core tests passed, including rolling expiration, directional cross-drug gaps, unknown strengths, mixed Advil strengths, actual rule violations, and fail-closed configuration. The mobile interface was tested using Chromium with an in-memory storage shim (logging, editing, deletion and undo, Hebrew, plan gating and timer states). Direct navigation to a local HTTP/file origin was blocked in the authoring environment. Real localStorage persistence, service-worker installation/offline reload, and actual Android notifications still need verification on the deployed page/phone. This app has not undergone clinical validation.
+Version 1.1 adds label ceilings, label-history warnings and maximum dosing occasions. See the tests for calculation coverage. Version 1.0 was previously checked using simulated browser storage. 26 calculation tests passed. The v1.1 mobile UI smoke test used simulated storage; it verified the official reference rows, dosing-occasion fields, logged-dose warning and Hebrew interface. Direct browser navigation to a mock HTTPS origin was blocked in the authoring environment. On-device UI, real storage, offline and notification testing remain necessary. This app has not undergone clinical validation. Existing backups are accepted; plans missing required dosing-occasion caps remain unconfigured until updated and reconfirmed.

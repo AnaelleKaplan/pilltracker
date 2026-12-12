@@ -11,12 +11,18 @@
     {id:'advil', strengths:[200,400], name:'Advil', he:'אדוויל', ingredient:'Ibuprofen', ingredientHe:'איבופרופן'},
     {id:'optalgin', strengths:[500], name:'Optalgin', he:'אופטלגין', ingredient:'Metamizole (dipyrone)', ingredientHe:'מטמיזול (דיפירון)'}
   ]);
+  // Adult product-label reference only, not a patient-specific plan.
+  const LABELS = Object.freeze({
+    acamol: Object.freeze({minHours:4, usual:'4–6', maxMg:4000, maxSingleMg:1000, maxDoses:null, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_14_100532724.pdf'}),
+    advil: Object.freeze({minHours:4, usual:'6–8', maxMg:1200, maxSingleMg:400, maxDoses:3, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_18_618636424.pdf'}),
+    optalgin: Object.freeze({minHours:6, usual:'6–8', maxMg:4000, maxSingleMg:1000, maxDoses:4, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_26_398087125.pdf'})
+  });
   const IDS = MEDS.map(m => m.id);
   const pairKey = (from,to) => `${from}:${to}`;
   const PAIRS = IDS.flatMap(from => IDS.filter(to=>to!==from).map(to=>[from,to]));
   function blankPlan() {
     return {confirmed:false, historyConfirmed:false,
-      meds:Object.fromEntries(MEDS.map(m=>[m.id,{strength:m.strengths.length===1?m.strengths[0]:null,dose:null,interval:null,max24:null}])),
+      meds:Object.fromEntries(MEDS.map(m=>[m.id,{strength:m.strengths.length===1?m.strengths[0]:null,dose:null,interval:null,max24:null,maxDoses:null}])),
       gaps:Object.fromEntries(PAIRS.map(([a,b])=>[pairKey(a,b),null]))};
   }
   function fresh() { return {version:1, lang:'en', entries:[], plan:blankPlan(), notify:false}; }
@@ -37,6 +43,8 @@
       if(!(x.dose===null||(isInteger(x.dose)&&x.dose>0&&x.dose<=1000))) return false;
       if(!(x.interval===null||(isNumber(x.interval)&&x.interval>0&&x.interval<=168))) return false;
       if(!(x.max24===null||(isInteger(x.max24)&&x.max24>0&&x.max24<=1000000))) return false;
+      // Older backups may not contain this field; they cannot activate a plan with missing caps.
+      if(!(x.maxDoses==null||(isInteger(x.maxDoses)&&x.maxDoses>0&&x.maxDoses<=24))) return false;
     }
     return PAIRS.every(([a,b])=>{const n=p.gaps?.[pairKey(a,b)];return n===null||(isNumber(n)&&n>=0&&n<=168);});
   }
@@ -46,7 +54,7 @@
   }
   function completePlan(p) {
     return validPlan(p) && IDS.every(id=>{
-      const r=p.meds[id]; return r.strength!==null && r.dose!==null && r.interval!==null && r.max24!==null && r.dose*r.strength<=r.max24;
+      const r=p.meds[id]; return r.strength!==null && r.dose!==null && r.interval!==null && r.max24!==null && r.dose*r.strength<=r.max24 && (LABELS[id].maxDoses===null || (isInteger(r.maxDoses)&&r.maxDoses<=LABELS[id].maxDoses)) && r.dose*r.strength<=LABELS[id].maxSingleMg && r.max24<=LABELS[id].maxMg && r.interval>=LABELS[id].minHours;
     }) && PAIRS.every(([a,b])=>p.gaps[pairKey(a,b)]!==null);
   }
   const windowEntries = (entries,now)=>entries.filter(e=>e.at>now-DAY&&e.at<=now);
@@ -74,6 +82,7 @@
         for(const other of IDS.filter(x=>x!==id)) {
           if(last[other]!==undefined && e.at-last[other]<p.gaps[pairKey(other,id)]*HOUR) issues.push({code:'gap',med:id,at:e.at});
         }
+        if(rule.maxDoses!=null && q.length+1>rule.maxDoses) issues.push({code:'frequency',med:id,at:e.at});
         if(unknown[id]>0) issues.push({code:'unknown',med:id,at:e.at});
         else if(e.strength!==null&&sums[id]+amount(e)>rule.max24) issues.push({code:'daily',med:id,at:e.at});
       }
@@ -104,16 +113,38 @@
       // No future entries: all relevant historical doses expire monotonically.
       // Equality at exactly 24h is intentionally excluded from the rolling window.
       let used=relevant.filter(e=>e.at>at-DAY).reduce((sum,e)=>sum+amount(e),0);
-      if(used+dose>r.max24) {
+      let occasions=relevant.filter(e=>e.at>at-DAY).length;
+      if(used+dose>r.max24 || (r.maxDoses!=null&&occasions+1>r.maxDoses)) {
         const expiries=relevant.filter(e=>e.at>at-DAY).sort((a,b)=>a.at-b.at);
         for(const e of expiries) {
-          used-=amount(e); at=Math.max(at,e.at+DAY);
-          if(used+dose<=r.max24) break;
+          used-=amount(e); occasions--; at=Math.max(at,e.at+DAY);
+          if(used+dose<=r.max24 && (r.maxDoses==null||occasions+1<=r.maxDoses)) break;
         }
       }
       return {id,at:Math.ceil(at),ready:at<=now,dose:r.dose,mg:dose,max24:r.max24};
     });
     return {status:'ok',items};
   }
-  return {HOUR,DAY,MEDS,IDS,PAIRS,pairKey,blankPlan,fresh,validEntry,validPlan,validState,completePlan,totals,evaluate,windowEntries,amount};
+  // Historical label ceilings only; an empty array does not mean a dose is safe.
+  function labelIssues(entries,now=Date.now()) {
+    const issues=[];
+    for(const id of IDS) {
+      const r=LABELS[id], ordered=entries.filter(e=>e.med===id&&e.at<=now).slice().sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+      const q=[]; let previous=null, mg=0, unknown=0;
+      for(const e of ordered) {
+        while(q.length&&q[0].at<=e.at-DAY) {const old=q.shift();if(old.strength===null)unknown--;else mg-=amount(old);}
+        q.push(e);if(e.strength===null)unknown++;else mg+=amount(e);
+        if(e.at>now-DAY) {
+          if(e.strength!==null&&amount(e)>r.maxSingleMg)issues.push({med:id,code:'single',at:e.at});
+          if(previous&&e.at-previous.at<r.minHours*HOUR)issues.push({med:id,code:'interval',at:e.at});
+          if(mg>r.maxMg)issues.push({med:id,code:'daily',at:e.at});
+          if(r.maxDoses!==null&&q.length>r.maxDoses)issues.push({med:id,code:'frequency',at:e.at});
+          if(unknown)issues.push({med:id,code:'unknown',at:e.at});
+        }
+        previous=e;
+      }
+    }
+    return issues;
+  }
+  return {HOUR,DAY,MEDS,LABELS,labelIssues,IDS,PAIRS,pairKey,blankPlan,fresh,validEntry,validPlan,validState,completePlan,totals,evaluate,windowEntries,amount};
 });

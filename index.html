@@ -24,6 +24,7 @@
     <p data-i18n="lead">Tap a medication to record a dose.</p>
   </section>
   <div id="planBanner" class="plan-banner" role="status"></div>
+  <div id="labelAlert" class="alert danger" hidden role="alert"></div>
   <section id="cards" class="med-cards" aria-label="Medication tracking"></section>
   <button class="primary check-button" id="checkButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M9 9a3 3 0 1 1 5.4 1.8c-1 .8-2.4 1.1-2.4 3.2M12 17h.01"/></svg><span data-i18n="check">I want to take a pill</span><span aria-hidden="true" class="chevron">›</span></button>
   <button class="secondary history-button" id="historyButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 6M3 5v6h6M12 7v5l3 2"/></svg><span data-i18n="history">View / edit history</span><span id="historyCount" class="history-count">0</span></button>
@@ -57,8 +58,15 @@
 </div></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle"><form class="dialog-body" id="settingsForm" novalidate>
   <header class="dialog-header"><h2 id="settingsTitle" data-i18n="settings">Settings</h2><button type="button" class="close" data-close="settingsDialog" aria-label="Close">×</button></header>
-  <section class="settings-section"><h3 data-i18n="medPlan">Medication plan</h3><p class="alert caution" data-i18n="planWarning">Logging works now. Enter dosing limits only after a pharmacist or surgical clinician confirms the exact products, doses, intervals, daily maximums and combinations for this recovery. No medical limits are prefilled.</p>
-  <p class="muted small" data-i18n="planLimit">This version checks a fixed dose, a rolling 24-hour limit and minimum gaps. If medicines cannot be combined at all, other medicines contain these ingredients, or instructions are more complex, do not enable the checks.</p>
+  <section class="settings-section"><h3 data-i18n="medPlan">Medication plan</h3><p class="alert caution" data-i18n="planWarning">Logging works now. Enter dosing limits only after a pharmacist or surgical clinician confirms the exact products, doses, intervals, daily maximums and combinations for this recovery. The product-label reference below is not a personalized plan.</p>
+  <p class="muted small" data-i18n="planLimit">This version checks a fixed dose, rolling 24-hour limits (mg and dosing occasions), and minimum gaps. If medicines cannot be combined at all, other medicines contain these ingredients, or instructions are more complex, do not enable the checks.</p>
+  <details class="label-reference"><summary data-i18n="labelTitle">Official adult product-label limits</summary>
+  <p class="muted small" data-i18n="labelIntro">Reference ceilings only, not instructions for this patient. Advil 200 and 400 share one ibuprofen limit. Optalgin limits apply to people over 53 kg; lower limits may be needed. No universal cross-drug interval was established.</p>
+  <div id="labelRows"></div>
+  <p class="muted small" data-i18n="comboReference">Advil with Acamol or Optalgin can be used in some postoperative plans, but combinations need patient-specific review. Do not assume a delay removes interaction risks.</p>
+  <a href="https://he.hadassah.org.il/patient-information/instructions-for-continuing-treatment-after-surgery-in-a-day-hospital/" target="_blank" rel="noopener noreferrer" data-i18n="hadassahLink">Hadassah postoperative guidance</a>
+  <p class="muted small" data-i18n="labelSymptoms">Stop Optalgin and seek urgent medical attention for fever, chills, sore throat or painful mouth sores. Severe or worsening postoperative pain, bleeding or fever needs medical review.</p>
+  </details>
   <div id="medSettings"></div>
   <h3 data-i18n="gapsTitle">Spacing between different medications</h3><p class="muted small" data-i18n="gapsHelp">Enter the confirmed minimum hours in each direction. Enter 0 only if the clinician specifically confirms no spacing is needed. Leave unknown values blank.</p><div id="gapSettings" class="gap-settings"></div>
   <label class="check-label"><input type="checkbox" id="planConfirmed"><span data-i18n="confirmPlan">A pharmacist or surgical clinician confirmed all these rules for this patient, including other medicines and restrictions.</span></label>
