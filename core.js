@@ -14,7 +14,7 @@
   // Adult product-label reference only, not a patient-specific plan.
   const LABELS = Object.freeze({
     acamol: Object.freeze({minHours:4, usual:'4–6', maxMg:4000, maxSingleMg:1000, maxDoses:null, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_14_100532724.pdf'}),
-    advil: Object.freeze({minHours:4, usual:'6–8', maxMg:1200, maxSingleMg:400, maxDoses:3, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_18_618636424.pdf'}),
+    advil: Object.freeze({minHours:4, usual:'6–8', maxMg:1200, maxSingleMg:400, maxDoses:3, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_16_192313824.pdf'}),
     optalgin: Object.freeze({minHours:6, usual:'6–8', maxMg:4000, maxSingleMg:1000, maxDoses:4, source:'https://mohpublic.z6.web.core.windows.net/IsraelDrugs/Rishum01_26_398087125.pdf'})
   });
   const IDS = MEDS.map(m => m.id);
@@ -25,7 +25,27 @@
       meds:Object.fromEntries(MEDS.map(m=>[m.id,{strength:m.strengths.length===1?m.strengths[0]:null,dose:null,interval:null,max24:null,maxDoses:null}])),
       gaps:Object.fromEntries(PAIRS.map(([a,b])=>[pairKey(a,b),null]))};
   }
-  function fresh() { return {version:1, lang:'en', entries:[], plan:blankPlan(), notify:false}; }
+  // Prefill population-level numeric ceilings, never a patient-specific dose or cross-drug approval.
+  function labelPreset(plan=blankPlan()) {
+    const p=JSON.parse(JSON.stringify(plan));
+    p.confirmed=false; p.historyConfirmed=false;
+    for(const id of IDS) {
+      const r=LABELS[id];
+      p.meds[id].interval=r.minHours;
+      p.meds[id].max24=r.maxMg;
+      p.meds[id].maxDoses=r.maxDoses;
+      p.meds[id].dose=null;
+    }
+    for(const [a,b] of PAIRS) p.gaps[pairKey(a,b)]=null;
+    return p;
+  }
+  function migratePreset(s) {
+    // Preserve existing custom and confirmed plans; only upgrade untouched older plans.
+    const p=s.plan;
+    if(!p.confirmed && IDS.every(id=>{const r=p.meds[id];return r.dose==null&&r.interval==null&&r.max24==null&&r.maxDoses==null;}) && PAIRS.every(([a,b])=>p.gaps[pairKey(a,b)]===null)) s.plan=labelPreset(p);
+    return s;
+  }
+  function fresh() { return {version:1, lang:'en', entries:[], plan:labelPreset(), notify:false}; }
   const isNumber = n=>typeof n==='number' && Number.isFinite(n);
   const isInteger = n=>Number.isSafeInteger(n);
   function validEntry(e) {
@@ -146,5 +166,5 @@
     }
     return issues;
   }
-  return {HOUR,DAY,MEDS,LABELS,labelIssues,IDS,PAIRS,pairKey,blankPlan,fresh,validEntry,validPlan,validState,completePlan,totals,evaluate,windowEntries,amount};
+  return {HOUR,DAY,MEDS,LABELS,labelIssues,IDS,PAIRS,pairKey,blankPlan,labelPreset,migratePreset,fresh,validEntry,validPlan,validState,completePlan,totals,evaluate,windowEntries,amount};
 });

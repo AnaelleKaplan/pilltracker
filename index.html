@@ -58,7 +58,7 @@
 </div></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle"><form class="dialog-body" id="settingsForm" novalidate>
   <header class="dialog-header"><h2 id="settingsTitle" data-i18n="settings">Settings</h2><button type="button" class="close" data-close="settingsDialog" aria-label="Close">×</button></header>
-  <section class="settings-section"><h3 data-i18n="medPlan">Medication plan</h3><p class="alert caution" data-i18n="planWarning">Logging works now. Enter dosing limits only after a pharmacist or surgical clinician confirms the exact products, doses, intervals, daily maximums and combinations for this recovery. The product-label reference below is not a personalized plan.</p>
+  <section class="settings-section"><h3 data-i18n="medPlan">Medication plan</h3><p class="alert caution" data-i18n="planWarning">Official adult label ceilings are prefilled. These are not a personal dosing schedule. A pharmacist or surgical clinician must confirm the exact products, doses, intervals, limits and combinations before dose checks are enabled.</p>
   <p class="muted small" data-i18n="planLimit">This version checks a fixed dose, rolling 24-hour limits (mg and dosing occasions), and minimum gaps. If medicines cannot be combined at all, other medicines contain these ingredients, or instructions are more complex, do not enable the checks.</p>
   <details class="label-reference"><summary data-i18n="labelTitle">Official adult product-label limits</summary>
   <p class="muted small" data-i18n="labelIntro">Reference ceilings only, not instructions for this patient. Advil 200 and 400 share one ibuprofen limit. Optalgin limits apply to people over 53 kg; lower limits may be needed. No universal cross-drug interval was established.</p>
@@ -67,6 +67,7 @@
   <a href="https://he.hadassah.org.il/patient-information/instructions-for-continuing-treatment-after-surgery-in-a-day-hospital/" target="_blank" rel="noopener noreferrer" data-i18n="hadassahLink">Hadassah postoperative guidance</a>
   <p class="muted small" data-i18n="labelSymptoms">Stop Optalgin and seek urgent medical attention for fever, chills, sore throat or painful mouth sores. Severe or worsening postoperative pain, bleeding or fever needs medical review.</p>
   </details>
+  <button type="button" class="secondary" id="presetButton" data-i18n="presetLimits">Load adult label limits</button><p class="muted small" data-i18n="presetNotice">Restores package-label limits and clears fixed doses and combination permissions. Review before saving.</p>
   <div id="medSettings"></div>
   <h3 data-i18n="gapsTitle">Spacing between different medications</h3><p class="muted small" data-i18n="gapsHelp">Enter the confirmed minimum hours in each direction. Enter 0 only if the clinician specifically confirms no spacing is needed. Leave unknown values blank.</p><div id="gapSettings" class="gap-settings"></div>
   <label class="check-label"><input type="checkbox" id="planConfirmed"><span data-i18n="confirmPlan">A pharmacist or surgical clinician confirmed all these rules for this patient, including other medicines and restrictions.</span></label>
