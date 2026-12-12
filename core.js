@@ -43,9 +43,10 @@
     // Preserve existing custom and confirmed plans; only upgrade untouched older plans.
     const p=s.plan;
     if(!p.confirmed && IDS.every(id=>{const r=p.meds[id];return r.dose==null&&r.interval==null&&r.max24==null&&r.maxDoses==null;}) && PAIRS.every(([a,b])=>p.gaps[pairKey(a,b)]===null)) s.plan=labelPreset(p);
+    if(s.activeMeds===undefined) s.activeMeds=['acamol','optalgin'];
     return s;
   }
-  function fresh() { return {version:1, lang:'en', entries:[], plan:labelPreset(), notify:true}; }
+  function fresh() { return {version:1, lang:'en', entries:[], plan:labelPreset(), notify:true, activeMeds:['acamol','optalgin']}; }
   const isNumber = n=>typeof n==='number' && Number.isFinite(n);
   const isInteger = n=>Number.isSafeInteger(n);
   function validEntry(e) {
@@ -70,7 +71,7 @@
   }
   function validState(s) {
     return !!s && s.version===1 && ['en','he'].includes(s.lang) && typeof s.notify==='boolean' && validPlan(s.plan) &&
-      Array.isArray(s.entries) && s.entries.every(validEntry) && new Set(s.entries.map(e=>e.id)).size===s.entries.length;
+      (s.activeMeds===undefined || (Array.isArray(s.activeMeds) && s.activeMeds.every(id=>IDS.includes(id)) && new Set(s.activeMeds).size===s.activeMeds.length)) && Array.isArray(s.entries) && s.entries.every(validEntry) && new Set(s.entries.map(e=>e.id)).size===s.entries.length;
   }
   function completePlan(p) {
     return validPlan(p) && IDS.every(id=>{
@@ -196,5 +197,15 @@
     }
     return {status:'label',items};
   }
-  return {HOUR,DAY,MEDS,LABELS,labelIssues,labelTiming,IDS,PAIRS,pairKey,blankPlan,labelPreset,migratePreset,fresh,validEntry,validPlan,validState,completePlan,totals,evaluate,windowEntries,amount};
+  function activeMeds(s) { return s.activeMeds ?? ['acamol','optalgin']; }
+  function activeTiming(s,res) { return {...res,items:res.items.filter(i=>activeMeds(s).includes(i.id))}; }
+  function summarizeTiming(res) {
+    if(!['ok','label'].includes(res.status)) return {kind:'blocked',items:[]};
+    if(!res.items.length) return {kind:'empty',items:[]};
+    const ready=res.items.filter(i=>i.ready);
+    if(ready.length) return {kind:'ready',items:ready};
+    const at=Math.min(...res.items.map(i=>i.at));
+    return {kind:'wait',at,items:res.items.filter(i=>i.at===at)};
+  }
+  return {activeMeds,activeTiming,summarizeTiming,HOUR,DAY,MEDS,LABELS,labelIssues,labelTiming,IDS,PAIRS,pairKey,blankPlan,labelPreset,migratePreset,fresh,validEntry,validPlan,validState,completePlan,totals,evaluate,windowEntries,amount};
 });

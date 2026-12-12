@@ -14,27 +14,28 @@
 <body>
 <main class="shell">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="9" y="3.5" width="14" height="25" rx="7" transform="rotate(43 16 16)" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M11.5 11.1 20.5 20.9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><h1>PillTrack</h1><p data-i18n="subtitle">Your medication log</p></div></div>
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="9" y="3.5" width="14" height="25" rx="7" transform="rotate(43 16 16)" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M11.5 11.1 20.5 20.9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><h1>PillTrack</h1></div></div>
     <div class="top-actions"><button class="language" id="language" aria-label="Switch language">עברית</button><button class="icon-button" id="settingsButton" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.7 2.5-.7 2.7-1.5.8-2.7-.8-2.3 4 2 1.9v1.8l-2 1.9 2.3 4 2.7-.8 1.5.8.7 2.7h4.6l.7-2.7 1.5-.8 2.7.8 2.3-4-2-1.9v-1.8l2-1.9-2.3-4-2.7.8-1.5-.8-.7-2.7Z"/></svg></button></div>
   </header>
   <section id="problem" class="alert danger" hidden role="alert"></section>
   <section class="intro">
-    <div class="eyebrow"><span class="live-dot"></span><span data-i18n="rolling">ROLLING 24 HOURS</span></div>
-    <h2 data-i18n="title">What have you taken?</h2>
-    <p data-i18n="lead">Tap a medication to record a dose.</p>
+    
+    
+    
   </section>
   <div id="planBanner" class="plan-banner" role="status"></div>
-  <p class="muted small safety-note" data-i18n="labelHistory">Record all relevant doses, including any given at the hospital.</p>
+  <p class="muted small safety-note" data-i18n="labelHistory">Log all doses from the last 24 hours.</p>
   <div id="labelAlert" class="alert danger" hidden role="alert"></div>
+  <p id="emptyMeds" class="empty" hidden data-i18n="emptyMeds">No medications selected. Enable them in Settings.</p>
   <section id="cards" class="med-cards" aria-label="Medication tracking"></section>
   <button class="primary check-button" id="checkButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M9 9a3 3 0 1 1 5.4 1.8c-1 .8-2.4 1.1-2.4 3.2M12 17h.01"/></svg><span data-i18n="check">I want to take a pill</span><span aria-hidden="true" class="chevron">›</span></button>
   <button class="secondary history-button" id="historyButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 6M3 5v6h6M12 7v5l3 2"/></svg><span data-i18n="history">View / edit history</span><span id="historyCount" class="history-count">0</span></button>
-  <footer><p data-i18n="labelPoison">Possible overdose? Call Israel Poison Information Center: 04-7771900 (24/7). Severe symptoms: 101.</p><p><span aria-hidden="true">◈</span> <span data-i18n="privacy">Private to this browser · works offline after installation</span></p><p data-i18n="disclaimer">A tracking tool, not medical advice. Follow your surgical team's instructions.</p></footer>
+  <footer><p data-i18n="labelPoison">Possible overdose? Call Israel Poison Information Center: 04-7771900 (24/7). Severe symptoms: 101.</p></footer>
 </main>
 <dialog id="doseDialog" aria-labelledby="doseTitle">
 <form id="doseForm" class="dialog-body" novalidate>
   <header class="dialog-header"><h2 id="doseTitle"></h2><button type="button" class="close" data-close="doseDialog" aria-label="Close">×</button></header>
-  <p class="muted" data-i18n="recordActual">Record what was actually taken, even if it was outside the plan.</p>
+  
   <div id="doseWarning" class="alert caution" hidden></div>
   <label for="doseMed" data-i18n="medication">Medication</label><select id="doseMed"></select>
   <label for="doseStrength" data-i18n="strength">Strength per tablet</label><select id="doseStrength"></select>
@@ -47,7 +48,7 @@
 </form></dialog>
 <dialog id="historyDialog" aria-labelledby="historyTitle"><div class="dialog-body">
   <header class="dialog-header"><h2 id="historyTitle" data-i18n="historyTitle">Medication history</h2><button type="button" class="close" data-close="historyDialog" aria-label="Close">×</button></header>
-  <p class="muted" data-i18n="historyHelp">Edit or delete an incorrect entry, or add a forgotten dose at its actual time.</p>
+  
   <button class="primary" id="addPast" data-i18n="addPast">+ Add a previous dose</button>
   <div id="historyList" class="history-list"></div>
 </div></dialog>
@@ -59,7 +60,7 @@
 </div></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle"><form class="dialog-body" id="settingsForm" novalidate>
   <header class="dialog-header"><h2 id="settingsTitle" data-i18n="settings">Settings</h2><button type="button" class="close" data-close="settingsDialog" aria-label="Close">×</button></header>
-  <section class="settings-section"><h3 data-i18n="medPlan">Medication timing</h3><p class="alert caution" data-i18n="planWarning">Official adult label ceilings are prefilled. These are not a personal dosing schedule. A pharmacist or surgical clinician must confirm the exact products, doses, intervals, limits and combinations before dose checks are enabled.</p>
+  <section class="settings-section"><h3 data-i18n="activeTitle">Medications</h3><div id="activeSettings" class="active-settings"></div><p class="muted small" data-i18n="activeHelp">Hidden medications keep their history.</p></section><section class="settings-section"><h3 data-i18n="medPlan">Medication timing</h3>
   <details class="label-reference"><summary data-i18n="labelTitle">Official adult product-label limits</summary>
   <p class="muted small" data-i18n="labelIntro">Reference ceilings only, not instructions for this patient. Advil 200 and 400 share one ibuprofen limit. Optalgin limits apply to people over 53 kg; lower limits may be needed. No universal cross-drug interval was established.</p>
   <div id="labelRows"></div>
